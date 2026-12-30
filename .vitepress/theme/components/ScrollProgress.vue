@@ -33,8 +33,8 @@ onMounted(() => {
   update()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
-  observer = new MutationObserver(() => update())
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] })
+  observer = new ResizeObserver(onScroll)
+  observer.observe(document.body)
 })
 
 onBeforeUnmount(() => {
@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
   height: 3px;
   z-index: 9999;
   transform-origin: 0 0;
-  background: linear-gradient(90deg, var(--amb-amber), var(--amb-blue-3));
+  background: linear-gradient(90deg, #ffad46, #ff6328);
   pointer-events: none;
   transition: transform 0.1s linear;
 }

@@ -7,26 +7,20 @@ import socialLinks from './socialLinks.mjs';
 const SITE_URL = 'https://www.sldx-ambition.top';
 const SITE_TITLE = '沈理电协 Ambition 战队';
 const SITE_DESC = '沈阳理工大学电子技术与应用协会 Ambition 战队官方网站 - 梦以为剑，闯征四方！';
-const OG_IMAGE = '/home/Ambition_LOGO_LIGHT.png';
+const OG_IMAGE = `${SITE_URL}/home/Ambition_LOGO_LIGHT.png`;
 
 // https://vitepress.dev/reference/site-config
 export default withResponsiveImages(defineConfig({
   lang: 'zh-CN',
   head: [
-    ["link", { rel: "icon", href: "/home/Ambition_LOGO_LIGHT.png" }],
-    ["meta", { name: "description", content: SITE_DESC }],
+    ["link", { rel: "icon", href: "/home/favicon.png" }],
     ["meta", { name: "baidu-site-verification", content: "codeva-pJXIGYLWho" }],
     // OpenGraph / 社交分享卡片
     ["meta", { property: "og:site_name", content: SITE_TITLE }],
-    ["meta", { property: "og:title", content: SITE_TITLE }],
-    ["meta", { property: "og:description", content: SITE_DESC }],
     ["meta", { property: "og:type", content: "website" }],
-    ["meta", { property: "og:url", content: SITE_URL }],
     ["meta", { property: "og:image", content: OG_IMAGE }],
     ["meta", { property: "og:locale", content: "zh_CN" }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
-    ["meta", { name: "twitter:title", content: SITE_TITLE }],
-    ["meta", { name: "twitter:description", content: SITE_DESC }],
     ["meta", { name: "twitter:image", content: OG_IMAGE }],
     // 百度统计（hm.js）—— 首次加载注入统计脚本
     ["script", {}, `
@@ -40,6 +34,21 @@ export default withResponsiveImages(defineConfig({
     `]
   ],
   title: "沈理电协Ambition战队",//网页大标题
+  transformHead({ pageData }) {
+    if (pageData.isNotFound) return [['meta', { name: 'robots', content: 'noindex' }]]
+    const path = pageData.relativePath.replace(/\.md$/, '').replace(/(^|\/)index$/, '$1')
+    const url = new URL(path, SITE_URL).href
+    const title = path && pageData.title ? `${pageData.title} | ${SITE_TITLE}` : SITE_TITLE
+    const description = pageData.description || (path ? `${pageData.title} · ${SITE_DESC}` : SITE_DESC)
+    return [
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+    ]
+  },
   description: SITE_DESC,
   sitemap: { hostname: SITE_URL },
   cleanUrls: true,//清除URL中的.html后缀
@@ -47,8 +56,8 @@ export default withResponsiveImages(defineConfig({
     outlineTitle: '目录',
     outline: [2, 6],
     logo: {
-      light: '/home/SLDX_LOGO_LIGHT.png',
-      dark: '/home/SLDX_LOGO_DARK.png'
+      light: '/home/nav-light.png',
+      dark: '/home/nav-dark.png'
     },
 
     nav: nav,//页眉按钮
@@ -119,7 +128,8 @@ message: `<span class="footer-slogan">梦以为剑，闯征四方！</span>`,
   // 图片响应式多尺寸 + WebP 压缩（含 loading="lazy" 懒加载）
   // 只用 webp：编码快、文件仍明显变小，兼顾构建速度与收益
   // 质量降到 70 以控制构建产物体积，为后续内容留出余量（视觉损失可忽略）
-  widths: [480, 720, 960, 1440],
+  // One compact variant for small screens; retain the large photo sizes.
+  widths: [576, 960, 1440],
   formats: ['webp'],
   quality: { webp: 70, jpeg: 70, avif: 70 },
   // 图片处理失败时直接让构建报错退出，而不是静默跳过。

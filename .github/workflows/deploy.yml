@@ -46,16 +46,16 @@ jobs:
       uses: actions/configure-pages@v6
     - name: Install dependencies
       run: pnpm install
-    - name: Setup Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: '3.12'
-    - name: Install Python deps
-      run: pip install Pillow beautifulsoup4 lxml
-    - name: Optimize wechat articles
-      run: python3 scripts/optimize_wechat.py
+    # Archives and metadata are prepared with pnpm optimize before committing.
     - name: Build with VitePress
       run: pnpm run build
+    - name: Check published size
+      run: |
+        bytes=$(du -sb .vitepress/dist | cut -f1)
+        echo "Site size: $bytes bytes"
+        if [ "$bytes" -ge 950000000 ]; then
+          echo "::warning::Site is approaching the GitHub Pages size limit."
+        fi
     - name: Upload artifact
       uses: actions/upload-pages-artifact@v5
       with:
